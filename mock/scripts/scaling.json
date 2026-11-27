@@ -1,0 +1,10 @@
+{
+  "root": [
+    {"run_code": {"description": "Load the context and report its size only",
+                  "code": "globalThis.context = await tools.rlm_context({});\nconst n = String(context.length).padStart(8, '0');\nconsole.log('chars', n);\n"}},
+    {"run_code": {"description": "One sub-call over a slice, then finish",
+                  "code": "const a = await tools.llm_query({ prompt: 'SUM ' + context.slice(0, 500) });\nawait tools.rlm_final({ text: a });\n"}},
+    {"text": "MOCK: turn continued after rlm_final"}
+  ],
+  "sub": {"default": {"reply": "ok len={len}"}}
+}

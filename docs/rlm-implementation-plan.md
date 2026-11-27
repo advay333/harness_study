@@ -168,6 +168,17 @@ Working choice: root `gemini-3.5-flash` (reasoning `low`), sub `gemini-3.1-flash
      - **Test-writing note:** canary checks must match real values (`SUBCANARY-\d`), because the root's own code is in its history and may mention the template.
 
 **3. Structural checks on the mock (1.5 h)**: S1–S7 below. These are the defining tests and cost nothing.
+   - **Done (2026-11-27):** `make structural` (part of `make test`), with checks in `checks/structural.mjs` and shared readers in `checks/lib.mjs`. All four scenarios pass:
+     - **Budget (S7):** 20 requested with `maxSubCalls: 5` → 5 fulfilled, 15 rejected with `RLM_BUDGET`. The mock saw exactly 5 calls, and `rlm_final` still completed the run.
+     - **Restart (S5, I4):**
+       - Within a process, functions and variables persist across `run_code` calls.
+       - After a restart (`--session-id` resume in a new `dsh` process), old variables raise `ReferenceError` instead of going silently stale, and `rlm_context()` re-acquires the context. The resumed root still sees run 1's conversation.
+       - So persistence holds within a run but not across processes, which is what the prompt must tell the model.
+     - **Long run (S9):** 30 steps of 9,000-char outputs.
+       - No `compaction/*` events, and all 30 outputs are still in full in the last root request, so the 8,192-char pruner is really off. That's 360K chars of history: growth without cutting is the cost we chose.
+       - A 10 MB print reaches the root as about 25K chars (spill policy).
+     - **Scaling (S2):** with the context grown 50× (20K → 1M chars), root request size changed by 0.015% (the run path's length differs).
+     - **Session-log copies are capped:** dsh's log copy of a nested `rlm_context` result is at most about 50K chars, so 1M-char contexts don't bloat session logs.
 
 **4. Real-model sanity (1.5 h)**: rerun S2 and S3 on Gemini, then the S8 end-to-end task. Mostly prompt tuning.
 

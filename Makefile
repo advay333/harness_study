@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: help setup probe smoke mock-smoke plugin-smoke test-mock test runs clean-runs
+.PHONY: help setup probe smoke mock-smoke plugin-smoke structural test-mock test runs clean-runs
 
 help:
 	@echo "make setup                 check prerequisites, link plugin imports, create .env"
@@ -9,7 +9,8 @@ help:
 	@echo "make mock-smoke             same smoke test on the local mock model (no key, \$$0)"
 	@echo "make test-mock              unit tests for the mock model"
 	@echo "make plugin-smoke           RLM plugin end to end on the mock model (no key, \$$0)"
-	@echo "make test                   all \$$0 tests (test-mock + mock-smoke + plugin-smoke)"
+	@echo "make structural [S=\"...\"]    structural scenarios on the mock: budget restart longrun scaling"
+	@echo "make test                   all \$$0 tests (test-mock, mock-smoke, plugin-smoke, structural)"
 	@echo "make runs                  list recent runs under var/runs"
 	@echo "make clean-runs            delete var/runs"
 
@@ -29,10 +30,13 @@ plugin-smoke:
 mock-smoke:
 	@bash scripts/mock_smoke.sh
 
+structural:
+	@bash scripts/structural.sh $(S)
+
 test-mock:
 	@python3 -m unittest mock/test_mock_llm.py
 
-test: test-mock mock-smoke plugin-smoke
+test: test-mock mock-smoke plugin-smoke structural
 
 runs:
 	@ls -1t var/runs 2>/dev/null | head -20

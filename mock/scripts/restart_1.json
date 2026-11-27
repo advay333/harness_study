@@ -1,0 +1,10 @@
+{
+  "root": [
+    {"run_code": {"description": "Define state and load the context",
+                  "code": "globalThis.keep = 'kept-123';\nglobalThis.double = (x) => x * 2;\nglobalThis.context = await tools.rlm_context({});\nconsole.log('defined', keep, double(21), context.length);\n"}},
+    {"run_code": {"description": "Use the function in a later call",
+                  "code": "console.log('later', double(50), keep);\n"}},
+    {"text": "first run done"}
+  ],
+  "sub": {"default": {"reply": "unused"}}
+}

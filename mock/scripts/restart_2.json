@@ -1,0 +1,8 @@
+{
+  "root": [
+    {"run_code": {"description": "After a process restart: old state should be gone, context reloadable",
+                  "code": "try { console.log('keep', keep) } catch (e) { console.log('lost', e.name) }\nglobalThis.context = await tools.rlm_context({});\nconsole.log('reloaded', context.length);\n"}},
+    {"text": "second run done"}
+  ],
+  "sub": {"default": {"reply": "unused"}}
+}

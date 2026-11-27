@@ -1,0 +1,8 @@
+{
+  "root": [
+    {"run_code": {"description": "Ask for 20 sub-calls with a budget of 5",
+                  "code": "const r = await Promise.allSettled(Array.from({ length: 20 }, (_, i) => tools.llm_query({ prompt: `Q ${i}` })));\nconst bad = r.filter((x) => x.status === 'rejected');\nconsole.log('fulfilled', r.length - bad.length, 'rejected', bad.length);\nconsole.log('reason', String(bad[0]?.reason?.message ?? '').slice(0, 120));\nawait tools.rlm_final({ text: `fulfilled=${r.length - bad.length}` });\n"}},
+    {"text": "MOCK: turn continued after rlm_final"}
+  ],
+  "sub": {"default": {"reply": "A len={len}"}}
+}
