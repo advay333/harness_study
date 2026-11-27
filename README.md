@@ -21,7 +21,7 @@ git clone https://github.com/advay333/harness_study.git ~/src/harness_study
 cd ~/src/harness_study
 make setup              # checks versions, links plugin imports, creates .env
 # put your key in .env:  GEMINI_API_KEY=...
-make test               # $0: mock unit tests + PTC smoke test against the local mock model
+make test               # $0: mock unit tests, PTC smoke and RLM plugin smoke on the local mock model
 make probe              # which Gemini models answer
 make smoke MODEL=<one that answered>
 ```
@@ -38,8 +38,8 @@ config/dsh-home/            user patch copied into every generated DSH_HOME (pri
 config/overlays/            dsh patch overlays: gemini.yml (Gemini root), mock.yml (local mock as root + sub),
                             ptc.yml (PTC + persistent REPL, no compaction, no title calls)
 mock/                       scriptable OpenAI-compatible mock model (stdlib Python), its tests and scripts
-plugin/                     the RLM plugin (src/rlm.ts)
-scripts/                    lib.sh (shared helpers), setup, probe, smoke, mock_smoke
+plugin/src/rlm.ts           the RLM plugin: rlm_context, llm_query, rlm_final (loaded by a per-run overlay)
+scripts/                    lib.sh (shared helpers), setup, probe, smoke, mock_smoke, plugin_smoke
 docs/                       notes and plan
 var/                        gitignored: one folder per run
 .env                        gitignored secrets (template: .env.example)
@@ -53,6 +53,7 @@ Every script run creates `var/runs/<timestamp>-<name>/` containing:
 - `ws/`: the workspace dsh runs in.
 - `manifest.json`: git commit (and whether the tree was dirty), dsh and Node versions, models, date.
 - the script's outputs (`results.tsv`, `events.jsonl`, `checks.txt`, ...).
+- `rlm.yml` and `ws/.rlm/` for RLM runs: the generated overlay that inserts the plugin, plus `context.txt` (input), `answer.txt` (+ `.json` with size and SHA-256), `subcalls.jsonl` (one line per sub-call: timing, attempts, tokens).
 - `mock/` for mock runs: `requests.jsonl` (every request body dsh sent, the ground truth for what the model saw), `responses.jsonl`, `server.log`.
 
 ## Workflow

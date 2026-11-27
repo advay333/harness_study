@@ -1,0 +1,22 @@
+{
+  "root": [
+    {"run_code": {"description": "Load the context into the REPL",
+                  "code": "globalThis.context = await tools.rlm_context({});\nconsole.log('chars', context.length, 'head', JSON.stringify(context.slice(0, 16)));\n"}},
+    {"run_code": {"description": "8 parallel sub-calls, answers kept in the REPL",
+                  "code": "const t0 = Date.now();\nglobalThis.answers = await Promise.all(Array.from({ length: 8 }, (_, i) => tools.llm_query({ prompt: `SLOW ${i}\\n` + context.slice(i * 1000, i * 1000 + 1000) })));\nconsole.log('n', answers.length, 'elapsed_ms', Date.now() - t0);\n"}},
+    {"run_code": {"description": "A sub-call that fails once with 503, then succeeds",
+                  "code": "console.log('flaky ->', await tools.llm_query({ prompt: 'FLAKY please' }));\n"}},
+    {"run_code": {"description": "Use the stored answers without printing them",
+                  "code": "console.log('answers ok', answers.every((a, i) => a === `SUBCANARY-${i}`));\n"}},
+    {"run_code": {"description": "Write a 1M-char answer to a file and submit it",
+                  "code": "const fs = await import('node:fs/promises');\nconst { createHash } = await import('node:crypto');\nconst out = 'x'.repeat(1_000_000) + answers.length;\nawait fs.writeFile('final.txt', out);\nconsole.log('repl_sha', createHash('sha256').update(out).digest('hex'), 'len', out.length);\nconsole.log(await tools.rlm_final({ path: 'final.txt' }));\n"}},
+    {"text": "MOCK: turn continued after rlm_final"}
+  ],
+  "sub": {
+    "rules": [
+      {"match": "^FLAKY", "reply": "recovered", "fail_first": 1, "fail_status": 503},
+      {"match": "^SLOW (?P<i>\\d+)", "reply": "SUBCANARY-{i}", "delay_s": 1.0}
+    ],
+    "default": {"reply": "SUB len={len}"}
+  }
+}

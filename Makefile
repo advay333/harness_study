@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: help setup probe smoke mock-smoke test-mock test runs clean-runs
+.PHONY: help setup probe smoke mock-smoke plugin-smoke test-mock test runs clean-runs
 
 help:
 	@echo "make setup                 check prerequisites, link plugin imports, create .env"
@@ -8,7 +8,8 @@ help:
 	@echo "make smoke MODEL=<model>    PTC smoke test on Gemini (sandbox + persistent REPL)"
 	@echo "make mock-smoke             same smoke test on the local mock model (no key, \$$0)"
 	@echo "make test-mock              unit tests for the mock model"
-	@echo "make test                   all \$$0 tests (test-mock + mock-smoke)"
+	@echo "make plugin-smoke           RLM plugin end to end on the mock model (no key, \$$0)"
+	@echo "make test                   all \$$0 tests (test-mock + mock-smoke + plugin-smoke)"
 	@echo "make runs                  list recent runs under var/runs"
 	@echo "make clean-runs            delete var/runs"
 
@@ -22,13 +23,16 @@ smoke:
 	@test -n "$(MODEL)" || { echo "usage: make smoke MODEL=<model>"; exit 1; }
 	@bash scripts/smoke_ptc.sh $(MODEL)
 
+plugin-smoke:
+	@bash scripts/plugin_smoke.sh
+
 mock-smoke:
 	@bash scripts/mock_smoke.sh
 
 test-mock:
 	@python3 -m unittest mock/test_mock_llm.py
 
-test: test-mock mock-smoke
+test: test-mock mock-smoke plugin-smoke
 
 runs:
 	@ls -1t var/runs 2>/dev/null | head -20

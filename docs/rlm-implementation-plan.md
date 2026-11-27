@@ -154,6 +154,18 @@ Working choice: root `gemini-3.5-flash` (reasoning `low`), sub `gemini-3.1-flash
      - **Wire format seen:** pi-ai sends `stream: true` with `stream_options`, `store` and `max_completion_tokens` to `openai-completions` routes.
 
 **2. Plugin (2–3 h)**: `llm_query`, `rlm_context`, `rlm_final`, the usage sidecar, retry and budget. Unit-check each binding on the mock first.
+   - **Done (2026-11-27):**
+     - Built: `plugin/src/rlm.ts`, `write_rlm_overlay` in `scripts/lib.sh`, and `make plugin-smoke` (part of `make test`).
+     - **Passes on the mock:**
+       - S1: the root sees `run_code` only; the SDK lists the three tools and no subagent tool.
+       - S2: a canary at 80% of a 200K-char context never reaches a root request.
+       - S3: sub-call answers never reach the root, yet are reused in a later `run_code`.
+       - S4: 8 × 1 s sub-calls finish in about 1.35 s.
+       - S6: a 1,000,001-byte answer via `rlm_final({path})` matches its REPL SHA-256.
+       - S7 (retry half): an injected 503 is retried and succeeds on attempt 2.
+     - **`rlm_final` ends the turn:** with `exec.concludeTurn()`, the run completes with no further root request. That's a native `FINAL`, so the prompt doesn't need to rely on the model stopping by itself.
+     - **Not yet tested:** the budget half of S7 (`RLM_BUDGET`), and S5/S9. These go to step 3.
+     - **Test-writing note:** canary checks must match real values (`SUBCANARY-\d`), because the root's own code is in its history and may mention the template.
 
 **3. Structural checks on the mock (1.5 h)**: S1–S7 below. These are the defining tests and cost nothing.
 
