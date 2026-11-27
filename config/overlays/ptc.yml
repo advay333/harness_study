@@ -1,5 +1,7 @@
-# PTC mode with a persistent REPL and no root-history cutting.
+# RLM runtime: PTC mode with a persistent REPL, no root-history cutting, no side model calls.
 # The root model sees only run_code; tools become TypeScript SDK bindings inside the program.
+- id: session-title-llm      # titles would be an extra model call per session; the fallback title stays
+  disabled: true
 - id: tool-executor-native
   disabled: true
 - id: tool-executor-ptc

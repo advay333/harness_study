@@ -1,0 +1,10 @@
+{
+  "root": [
+    {"run_code": {"description": "Compute 2^100 and set smokeX",
+                  "code": "const big = 2n ** 100n;\n(globalThis as any).smokeX = 41;\nconsole.log(big.toString());\nconsole.log((globalThis as any).smokeX);\n"}},
+    {"run_code": {"description": "Read smokeX from the previous call",
+                  "code": "console.log((globalThis as any).smokeX + 1);\n"}},
+    {"text": "1267650600228229401496703205376\n42"}
+  ],
+  "sub": {"default": {"reply": "SUB len={len}"}}
+}

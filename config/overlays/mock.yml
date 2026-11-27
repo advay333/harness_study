@@ -1,0 +1,26 @@
+# Local scriptable mock model (mock/mock_llm.py) as both root and sub model. Costs nothing.
+# RLM_MOCK_BASE_URL is set by start_mock in scripts/lib.sh; MOCK_API_KEY is a dummy value.
+- id: llm-pi-ai
+  config:
+    providers:
+      mock:
+        displayName: Mock LLM
+        apiKeyEnv: MOCK_API_KEY
+        api: openai-completions
+        baseURL: !!js process.env.RLM_MOCK_BASE_URL
+        retryPolicy:
+          mode: normal
+          maxRetries: 0
+        models:
+          - id: mock-root
+            contextWindow: 1000000
+            maxTokens: 32000
+            reasoningEfforts: false
+          - id: mock-sub
+            contextWindow: 1000000
+            maxTokens: 32000
+            reasoningEfforts: false
+- id: agent-default-model
+  config:
+    provider: mock
+    model: mock-root

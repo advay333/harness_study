@@ -57,6 +57,26 @@ new_run() {
   export DSH_HOME="$RUN_DIR/home"
 }
 
+# start_mock SCRIPT_JSON: run mock/mock_llm.py for this run (needs RUN_DIR) and point dsh at it.
+# Its request/response logs go to $RUN_DIR/mock/. Stopped automatically when the script exits.
+start_mock() {
+  local script="$1" port_file
+  mkdir -p "$RUN_DIR/mock"
+  port_file="$RUN_DIR/mock/port"
+  python3 "$REPO_ROOT/mock/mock_llm.py" --script "$script" --log-dir "$RUN_DIR/mock" \
+    --port-file "$port_file" 2> "$RUN_DIR/mock/server.log" &
+  MOCK_PID=$!
+  trap stop_mock EXIT
+  for _ in $(seq 1 50); do [ -s "$port_file" ] && break; sleep 0.1; done
+  [ -s "$port_file" ] || die "mock did not start; see $RUN_DIR/mock/server.log"
+  export RLM_MOCK_BASE_URL="http://127.0.0.1:$(cat "$port_file")/v1"
+  export MOCK_API_KEY="mock-not-a-secret"
+}
+
+stop_mock() {
+  if [ -n "${MOCK_PID:-}" ]; then kill "$MOCK_PID" 2>/dev/null; wait "$MOCK_PID" 2>/dev/null; MOCK_PID=; fi
+}
+
 # write_manifest KEY=VALUE...: record exactly what produced this run.
 write_manifest() {
   local commit dirty

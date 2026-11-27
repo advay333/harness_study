@@ -120,6 +120,25 @@ Choose by a live probe in step 0. In your web test session, `gemini-3.5-flash` r
 
 Record exact model IDs, reasoning levels and the date in the results.
 
+## Step 0 results (2026-11-27)
+
+**Probe** (`make probe`):
+
+| Model | Result |
+| --- | --- |
+| `gemini-3.5-flash` | OK, 6.6 s |
+| `gemini-3.1-flash-lite` | OK |
+| `gemini-3.1-pro-preview` | 429 quota: not available on the current key |
+| `gemini-3.1-flash` | Not in dsh's Google catalog |
+
+Working choice: root `gemini-3.5-flash` (reasoning `low`), sub `gemini-3.1-flash-lite`. `gemini-3.5-flash` returned 503s on 26 Nov, so `llm_query` retries matter.
+
+**PTC smoke test** (`make smoke MODEL=gemini-3.5-flash`): passed.
+- Two separate `run_code` calls. The second printed `42` from `smokeX` set in the first, so the persistent REPL keeps state across calls.
+- **Sandbox:** Landlock, no bubblewrap needed. It reports "partial enforcement (older Landlock ABI)" in every result. That's acceptable for local runs, but the rule is "disposable workspace only".
+- **Root prefix in PTC mode:** about 7.8K input tokens on the first request (system prompt plus `run_code` schema and SDK text). For reference only, since it's a different profile: a one-word web-UI chat with native tools was 9.3K.
+- **Noise:** each `run_code` result ends with "File sandbox enforcement is partial on this host." The model sees it, and it's a few tokens per call.
+
 ## Steps
 
 **0. Setup and checks (1 h)**
@@ -128,6 +147,11 @@ Record exact model IDs, reasoning levels and the date in the results.
 3. **PTC smoke test:** overlay without the plugin, asking "compute 2**100 with run_code, then define `x=5`; in a second run_code print x". This settles the sandbox (Landlock vs. `apt install bubblewrap`) and the persistent REPL in one go. Fix before going on.
 
 **1. Mock model (1 h)**, which keeps structural tests at $0 and deterministic. `mock_llm.py` is an OpenAI-completions server with a script per test (emit this `run_code`, then that, with stalls), registered as a custom pi-ai provider with `api: openai-completions` and a localhost `baseURL`. It serves both root and sub calls and records every request body, which is the ground truth for "what did the root see".
+   - **Done (2026-11-27):**
+     - Built: `mock/mock_llm.py` with a scripted root and rule-based sub replies (templates, `delay_s`, `fail_first`), plus `config/overlays/mock.yml` and `make test`.
+     - `make mock-smoke` passes: 3 root requests, `run_code` the only tool, the REPL keeps state.
+     - **Found:** dsh's `session-title-llm` sends an extra tool-less request to the default model every session. That consumed a mock script step, and on Gemini it costs money. It's now disabled in `ptc.yml`, and the mock answers any tool-less request without advancing the script.
+     - **Wire format seen:** pi-ai sends `stream: true` with `stream_options`, `store` and `max_completion_tokens` to `openai-completions` routes.
 
 **2. Plugin (2–3 h)**: `llm_query`, `rlm_context`, `rlm_final`, the usage sidecar, retry and budget. Unit-check each binding on the mock first.
 
