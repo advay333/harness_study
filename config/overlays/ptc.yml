@@ -9,6 +9,8 @@
     executionMode: persistent-in-memory
 - id: compaction-basic
   disabled: true
+- id: command-compact        # /compact needs the compaction service disabled above
+  disabled: true
 - id: tool-result-pruner
   disabled: true
 - id: image-offload

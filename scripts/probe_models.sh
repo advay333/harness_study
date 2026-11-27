@@ -8,7 +8,7 @@ load_env
 require_key GEMINI_API_KEY
 
 MODELS=("$@")
-[ ${#MODELS[@]} -eq 0 ] && MODELS=(gemini-3.1-pro-preview gemini-3.5-flash gemini-3.1-flash gemini-3.1-flash-lite)
+[ ${#MODELS[@]} -eq 0 ] && MODELS=(gemini-3.1-pro-preview gemini-3.5-flash gemini-3.1-flash-lite)
 
 new_run probe
 write_manifest kind=probe "models=${MODELS[*]}"
