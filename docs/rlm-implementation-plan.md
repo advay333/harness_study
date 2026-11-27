@@ -181,6 +181,19 @@ Working choice: root `gemini-3.5-flash` (reasoning `low`), sub `gemini-3.1-flash
      - **Session-log copies are capped:** dsh's log copy of a nested `rlm_context` result is at most about 50K chars, so 1M-char contexts don't bloat session logs.
 
 **4. Real-model sanity (1.5 h)**: rerun S2 and S3 on Gemini, then the S8 end-to-end task. Mostly prompt tuning.
+   - **Tooling ready (2026-11-27):**
+     - `make rlm` runs `scripts/run_rlm.sh`, which generates a task (`tasks/gen_task.py`), fills `prompts/root.md`, runs dsh, and summarizes the run (`checks/summarize.mjs` → `summary.json`). `make s2` and `make s8` are presets.
+     - The whole pipeline passes on the mock (`make pipeline-mock`).
+     - **Defaults:**
+       - Root `gemini-3.5-flash` (`low`); sub-calls `gemini-3.1-flash-lite` (`minimal`; Gemini's levels in dsh are minimal, low, medium, high).
+       - 60 sub-calls per run, 4 in parallel, for free-tier rate limits.
+       - `run_code` deadline raised from 120 s to 600 s in `ptc.yml`.
+     - **Tasks:**
+       - `needle`: one `access_code` in N chars of records. Code alone can solve it, so it tests constant work and S2.
+       - `dense`: about 35% of customer notes are complaints, judged from phrasing, including sarcasm and resolved problems.
+       - Both carry a `CTXCANARY` marker at 30%. Whether the root saw it is reported, not enforced.
+     - **Caveat:** dense notes come from 40 sentence templates, so a root that dedupes sentences can classify about 40 unique strings instead of every note. That's a legitimate code shortcut; the summary will show it as very few sub-calls.
+     - **The summary reports:** score; root vs. sub-call tokens; wall time; sub-call span vs. summed time; whether the root saw the canary; the largest tool result; how many sub answers the root printed; compaction events.
 
 **5. Record (0.5 h)**: dsh commit `ddac967`, model IDs, S2 token counts, sub-call stats; a short results section appended here.
 

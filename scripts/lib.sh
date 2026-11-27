@@ -79,13 +79,14 @@ stop_mock() {
   if [ -n "${MOCK_PID:-}" ]; then kill "$MOCK_PID" 2>/dev/null; wait "$MOCK_PID" 2>/dev/null; MOCK_PID=; fi
 }
 
-# write_rlm_overlay SUB_PROVIDER SUB_MODEL [MAX_SUB_CALLS] [SUB_REASONING]
+# write_rlm_overlay SUB_PROVIDER SUB_MODEL [MAX_SUB_CALLS] [SUB_REASONING] [MAX_PARALLEL]
 # Generates $RUN_DIR/rlm.yml, which inserts plugin/src/rlm.ts with this run's absolute paths and
-# removes the subagent tools so the root cannot delegate around llm_query.
+# removes the subagent tools so the root cannot delegate around llm_query. MAX_PARALLEL caps
+# overlapping sub-calls per run_code (PTC default 10), e.g. for provider rate limits.
 # Sets RLM_OVERLAY and RLM_IO (the workspace's .rlm/ folder holding context.txt, answer.txt,
 # subcalls.jsonl).
 write_rlm_overlay() {
-  local provider="$1" model="$2" max_calls="${3:-200}" reasoning="${4:-}"
+  local provider="$1" model="$2" max_calls="${3:-200}" reasoning="${4:-}" parallel="${5:-}"
   RLM_IO="$RUN_WS/.rlm"
   RLM_OVERLAY="$RUN_DIR/rlm.yml"
   mkdir -p "$RLM_IO"
@@ -95,6 +96,12 @@ write_rlm_overlay() {
     echo "  disabled: true"
     echo "- id: tool-subagent-fork"
     echo "  disabled: true"
+    if [ -n "$parallel" ]; then
+      echo "- id: tool-executor-ptc"
+      echo "  config:"
+      echo "    maxParallelSubCalls: $parallel"
+      echo "    maxSubCallsPerMinute: 1024"
+    fi
     echo "- insert:"
     echo "    - id: rlm"
     echo "      name: '$REPO_ROOT/plugin/src/rlm.ts'"

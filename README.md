@@ -21,10 +21,14 @@ git clone https://github.com/advay333/harness_study.git ~/src/harness_study
 cd ~/src/harness_study
 make setup              # checks versions, links plugin imports, creates .env
 # put your key in .env:  GEMINI_API_KEY=...
-make test               # $0, ~3 min: mock unit tests, PTC smoke, RLM plugin smoke, structural scenarios
+make test               # $0, ~3 min: everything on the local mock model
 make probe              # which Gemini models answer
 make smoke MODEL=<one that answered>
+make s2                 # Gemini: needle at 20K and 1M chars (root tokens should stay flat)
+make s8                 # Gemini: count complaints in 300K chars of customer notes
 ```
+
+Real runs default to root `gemini-3.5-flash` (reasoning `low`) and sub-calls on `gemini-3.1-flash-lite` (`minimal`), with at most 60 sub-calls and 4 in parallel. Override with `RLM_ROOT_MODEL`, `RLM_SUB_MODEL`, `RLM_MAX_SUB_CALLS`, `RLM_MAX_PARALLEL`, etc. (see `scripts/run_rlm.sh`). Each run prints a summary and writes `summary.json`.
 
 `make help` lists every target.
 
@@ -39,8 +43,11 @@ config/overlays/            dsh patch overlays: gemini.yml (Gemini root), mock.y
                             ptc.yml (PTC + persistent REPL, no compaction, no title calls)
 mock/                       scriptable OpenAI-compatible mock model (stdlib Python), its tests and scripts
 plugin/src/rlm.ts           the RLM plugin: rlm_context, llm_query, rlm_final (loaded by a per-run overlay)
-scripts/                    lib.sh (shared helpers), setup, probe, smoke, mock_smoke, plugin_smoke, structural
-checks/                     Node check code: lib.mjs (JSONL, session-log and mock readers), structural.mjs
+scripts/                    lib.sh (shared helpers), setup, probe, smoke, mock_smoke, plugin_smoke, structural,
+                            run_rlm (one real or mock RLM run), pipeline_mock
+checks/                     Node check code: lib.mjs (readers), structural.mjs, summarize.mjs (per-run summary)
+prompts/                    root.md (RLM root prompt template), build_prompt.py
+tasks/                      gen_task.py: synthetic needle and dense tasks with ground truth
 docs/                       notes and plan
 var/                        gitignored: one folder per run
 .env                        gitignored secrets (template: .env.example)

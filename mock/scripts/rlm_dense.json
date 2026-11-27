@@ -1,0 +1,10 @@
+{
+  "root": [
+    {"run_code": {"description": "Load, chunk by lines, classify chunks in parallel",
+                  "code": "globalThis.context = await tools.rlm_context({});\nconst lines = context.split('\\n').filter((l) => l.startsWith('#'));\nconst chunks = [];\nfor (let i = 0; i < lines.length; i += 400) chunks.push(lines.slice(i, i + 400).join('\\n'));\nglobalThis.replies = await Promise.all(chunks.map((c) => tools.llm_query({ prompt: 'IDS\\n' + c })));\nconsole.log('chunks', chunks.length);\n"}},
+    {"run_code": {"description": "Aggregate in code and submit",
+                  "code": "const ids = new Set(replies.flatMap((r) => JSON.parse(r)));\nawait tools.rlm_final({ text: String(ids.size) });\n"}},
+    {"text": "MOCK: turn continued after rlm_final"}
+  ],
+  "sub": {"rules": [{"match": "^IDS", "reply": "[\"#00001\", \"#00002\"]"}], "default": {"reply": "[]"}}
+}

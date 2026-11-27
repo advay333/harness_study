@@ -9,6 +9,7 @@
 - id: ptc-runtime
   config:
     executionMode: persistent-in-memory
+    timeoutMs: 600000            # default 120 s is too short for a batch of real sub-calls; 600 s is the cap
 - id: compaction-basic
   disabled: true
 - id: command-compact        # /compact needs the compaction service disabled above

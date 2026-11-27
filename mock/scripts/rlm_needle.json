@@ -1,0 +1,10 @@
+{
+  "root": [
+    {"run_code": {"description": "Load and probe",
+                  "code": "globalThis.context = await tools.rlm_context({});\nconsole.log(context.length, context.split('\\n').length);\n"}},
+    {"run_code": {"description": "Find the entry in code and submit",
+                  "code": "const m = context.match(/user=marisol-vault[^\\n]*access_code=(\\w+)/);\nconsole.log('found', !!m);\nawait tools.rlm_final({ text: m ? m[1] : 'not found' });\n"}},
+    {"text": "MOCK: turn continued after rlm_final"}
+  ],
+  "sub": {"default": {"reply": "unused"}}
+}
