@@ -1,0 +1,13 @@
+# Gemini as the root model, chosen by environment variables:
+#   RLM_ROOT_MODEL (required), RLM_ROOT_REASONING (default: low)
+# The key is a credential reference, resolved from GEMINI_API_KEY in $DSH_HOME/.env.
+- id: llm-pi-ai
+  config:
+    providers:
+      google:
+        apiKeyEnv: GEMINI_API_KEY
+- id: agent-default-model
+  config:
+    provider: google
+    model: !!js process.env.RLM_ROOT_MODEL
+    reasoningEffort: !!js process.env.RLM_ROOT_REASONING ?? 'low'

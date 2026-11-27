@@ -1,0 +1,8 @@
+# User patch layer copied into every generated DSH_HOME (applies to all profiles there).
+# Do not upload session logs or the installed-plugin list with official DeepSeek requests.
+- id: session-log-deepseek
+  config:
+    enabled: false
+- id: plugin-package-inventory-deepseek
+  config:
+    enabled: false

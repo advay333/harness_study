@@ -1,0 +1,15 @@
+# PTC mode with a persistent REPL and no root-history cutting.
+# The root model sees only run_code; tools become TypeScript SDK bindings inside the program.
+- id: tool-executor-native
+  disabled: true
+- id: tool-executor-ptc
+  disabled: false
+- id: ptc-runtime
+  config:
+    executionMode: persistent-in-memory
+- id: compaction-basic
+  disabled: true
+- id: tool-result-pruner
+  disabled: true
+- id: image-offload
+  disabled: true

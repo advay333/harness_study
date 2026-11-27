@@ -1,0 +1,8 @@
+# Scripts and config run on Linux: always LF
+*.sh text eol=lf
+*.yml text eol=lf
+*.ts text eol=lf
+*.env text eol=lf
+.env.example text eol=lf
+Makefile text eol=lf
+*.md text eol=lf

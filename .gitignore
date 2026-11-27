@@ -1,0 +1,14 @@
+# Secrets
+.env
+
+# Run state: generated dsh homes, workspaces, session logs, results
+var/
+
+# Symlink to the installed dsh packages (created by make setup)
+node_modules/
+
+# Python / editors
+__pycache__/
+*.pyc
+.venv/
+.vscode/
